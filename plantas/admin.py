@@ -10,13 +10,14 @@ class PlantaAdmin(admin.ModelAdmin):
         "nome",
         "especie",
         "canteiro",
+        "local",
         "quantidade",
         "status",
-        "sol_pleno",
+        "precisa_sol",
         "data_plantio",
         "ultima_rega",
     )
-    list_filter = ("status", "sol_pleno", "canteiro", "data_plantio")
+    list_filter = ("status", "local", "precisa_sol", "canteiro", "data_plantio")
     search_fields = ("nome", "especie", "canteiro")
     readonly_fields = ("criado_em", "atualizado_em")
     date_hierarchy = "data_plantio"

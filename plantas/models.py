@@ -17,16 +17,23 @@ class Planta(models.Model):
         COLHIDA = "colhida", "Colhida"
         MORTA = "morta", "Morta"
 
+    class Local(models.TextChoices):
+        INTERNO = "interno", "Interno"
+        EXTERNO = "externo", "Externo"
+
     nome = models.CharField("nome", max_length=100)
     especie = models.CharField("especie", max_length=100)
     canteiro = models.CharField("canteiro", max_length=50)
+    local = models.CharField(
+        "local", max_length=10, choices=Local.choices, default=Local.INTERNO
+    )
     quantidade = models.PositiveIntegerField(
         "quantidade", default=1, validators=[MinValueValidator(1)]
     )
     frequencia_rega_dias = models.PositiveSmallIntegerField(
         "frequencia de rega (dias)", default=2, validators=[MinValueValidator(1)]
     )
-    sol_pleno = models.BooleanField("sol pleno", default=True)
+    precisa_sol = models.BooleanField("precisa de sol", default=True)
     status = models.CharField(
         "status", max_length=20, choices=Status.choices, default=Status.GERMINANDO
     )
