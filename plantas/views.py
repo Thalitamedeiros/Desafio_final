@@ -42,3 +42,16 @@ class PlantaViewSet(viewsets.ModelViewSet):
         planta.save()
         serializador = self.get_serializer(planta)
         return Response(serializador.data)
+
+
+@api_view(["GET"])
+def resumo(request):
+    plantas = Planta.objects.all()
+    precisam_regar = [planta for planta in plantas if planta.precisa_de_rega]
+
+    return Response({
+        "total": plantas.count(),
+        "internas": plantas.filter(local="interno").count(),
+        "externas": plantas.filter(local="externo").count(),
+        "precisam_regar": len(precisam_regar),
+    })
