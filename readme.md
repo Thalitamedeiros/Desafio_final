@@ -1,3 +1,25 @@
+# Horta e Plantas (API REST)
+ 
+**Tema:** Horta e Plantas · **Grupo 39** · Entrega 1
+ 
+**Descrição do problema:** quem cuida de uma horta precisa saber o que foi plantado, onde está cada planta e quando regá-la.
+Sem um registro, é fácil esquecer uma rega ou regar duas vezes no mesmo dia.
+Esta API cadastra as plantas, filtra por local e necessidade de rega, registra as regas e resume a horta.
+ 
+**Integrantes e contribuições** (conforme o histórico de commits):
+ 
+| Integrante | GitHub | O que fez |
+|---|---|---|
+| Thalita Medeiros | [@Thalitamedeiros](https://github.com/Thalitamedeiros) | Criou o `requirements.txt`, o `.gitignore` e a estrutura inicial do projeto Django e do app `plantas` |
+| Láyla Pimentel | [@laylapimentel](https://github.com/laylapimentel) | Criou o model `Planta` com as regras de rega, configurou o painel administrativo e o nome do app |
+| Breno Gatinho | [@Bn-gj](https://github.com/Bn-gj) | Adicionou o campo `local`, renomeou `sol_pleno` para `precisa_sol`, criou a migração, o serializer com validações, o ViewSet, as rotas, os filtros, a ação `regar` e o `resumo` |
+| Alan Ferreira da Silva | `alan.ferreira1123` (autor nos commits) | Escreveu os testes do CRUD, corrigiu a ação `regar` e o filtro `precisa_regar`, fixou as versões das dependências e adicionou os prints do Postman |
+| Ana Clara Alves | [@anaclaraalves-source](https://github.com/anaclaraalves-source) | Documentação: instruções de instalação no README |
+ 
+- [Instalação](#instalação)
+- [Tabela de endpoints](#tabela-de-endpoints)
+- [Exemplos em JSON](#exemplos-em-json)
+  
 ## Instalação
  
 ### Pré-requisitos
