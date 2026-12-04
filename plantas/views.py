@@ -19,10 +19,13 @@ class PlantaViewSet(viewsets.ModelViewSet):
         if local:
             plantas = plantas.filter(local=local)
 
-        # filtro ?precisa_regar=true
+        # filtro ?precisa_regar=true ou ?precisa_regar=false
         precisa_regar = self.request.query_params.get("precisa_regar")
         if precisa_regar == "true":
             ids = [planta.id for planta in plantas if planta.precisa_de_rega]
+            plantas = plantas.filter(id__in=ids)
+        elif precisa_regar == "false":
+            ids = [planta.id for planta in plantas if not planta.precisa_de_rega]
             plantas = plantas.filter(id__in=ids)
 
         return plantas
@@ -31,6 +34,12 @@ class PlantaViewSet(viewsets.ModelViewSet):
     def regar(self, request, pk=None):
         planta = self.get_object()
         hoje = timezone.localdate()
+
+        if not planta.esta_ativa:
+            return Response(
+                {"erro": "Não é possível regar uma planta colhida ou morta."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         if planta.ultima_rega == hoje:
             return Response(
