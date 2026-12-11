@@ -1,46 +1,28 @@
 from django.contrib import admin
-from .models import Especie, Usuario, Cuidado
+from .models import Especie, Usuario, Planta, Cuidado
 
 
 @admin.register(Especie)
 class EspecieAdmin(admin.ModelAdmin):
-    list_display = (
-        "id",
-        "nome_popular",
-        "nome_cientifico",
-        "luminosidade",
-        "rega_recomendada_dias",
-    )
-    list_filter = ("luminosidade",)
+    list_display = ("nome_popular", "nome_cientifico", "luminosidade", "rega_recomendada_dias")
     search_fields = ("nome_popular", "nome_cientifico")
-    ordering = ("nome_popular",)
+    list_filter = ("luminosidade",)
 
 
 @admin.register(Usuario)
 class UsuarioAdmin(admin.ModelAdmin):
-    list_display = (
-        "id",
-        "nome",
-        "email",
-        "cidade",
-        "data_cadastro",
-    )
-    list_filter = ("cidade",)
+    list_display = ("nome", "email", "cidade", "data_cadastro")
     search_fields = ("nome", "email", "cidade")
-    ordering = ("nome",)
+
+
+@admin.register(Planta)
+class PlantaAdmin(admin.ModelAdmin):
+    list_display = ("nome", "especie", "usuario", "canteiro", "local", "status", "ultima_rega")
+    search_fields = ("nome", "canteiro")
+    list_filter = ("status", "local", "precisa_sol")
 
 
 @admin.register(Cuidado)
 class CuidadoAdmin(admin.ModelAdmin):
-    list_display = (
-        "id",
-        "tipo",
-        "planta",
-        "data_hora",
-        "quantidade_agua_ml",
-    )
-    list_filter = ("tipo", "data_hora")
-    search_fields = ("planta__nome", "observacao")
-    ordering = ("-data_hora",)
-
-
+    list_display = ("tipo", "planta", "data_hora", "quantidade_agua_ml")
+    list_filter = ("tipo",)
