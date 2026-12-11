@@ -1,25 +1,46 @@
 from django.contrib import admin
+from .models import Especie, Usuario, Cuidado
 
-from .models import Planta
+
+@admin.register(Especie)
+class EspecieAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "nome_popular",
+        "nome_cientifico",
+        "luminosidade",
+        "rega_recomendada_dias",
+    )
+    list_filter = ("luminosidade",)
+    search_fields = ("nome_popular", "nome_cientifico")
+    ordering = ("nome_popular",)
 
 
-@admin.register(Planta)
-class PlantaAdmin(admin.ModelAdmin):
+@admin.register(Usuario)
+class UsuarioAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "nome",
-        "especie",
-        "canteiro",
-        "local",
-        "quantidade",
-        "status",
-        "precisa_sol",
-        "data_plantio",
-        "ultima_rega",
+        "email",
+        "cidade",
+        "data_cadastro",
     )
-    list_filter = ("status", "local", "precisa_sol", "canteiro", "data_plantio")
-    search_fields = ("nome", "especie", "canteiro")
-    readonly_fields = ("criado_em", "atualizado_em")
-    date_hierarchy = "data_plantio"
-    list_per_page = 20
+    list_filter = ("cidade",)
+    search_fields = ("nome", "email", "cidade")
+    ordering = ("nome",)
+
+
+@admin.register(Cuidado)
+class CuidadoAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "tipo",
+        "planta",
+        "data_hora",
+        "quantidade_agua_ml",
+    )
+    list_filter = ("tipo", "data_hora")
+    search_fields = ("planta__nome", "observacao")
+    ordering = ("-data_hora",)
+
 
