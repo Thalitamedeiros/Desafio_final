@@ -65,7 +65,9 @@ class Planta(models.Model):
     especie = models.ForeignKey(
         Especie,
         on_delete=models.PROTECT,
-        related_name="plantas"
+        related_name="plantas",
+        null=True,
+        blank=True
     )
 
    usuario = models.ForeignKey(
