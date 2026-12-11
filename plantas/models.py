@@ -70,7 +70,7 @@ class Planta(models.Model):
         blank=True
     )
 
-   usuario = models.ForeignKey(
+    usuario = models.ForeignKey(
         Usuario,
         on_delete=models.PROTECT,
         related_name="plantas",
