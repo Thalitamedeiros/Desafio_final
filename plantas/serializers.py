@@ -171,3 +171,87 @@ class CuidadoSerializer(serializers.ModelSerializer):
                 )
         return dados
 
+
+class PlantaSerializer(serializers.ModelSerializer):
+    precisa_de_rega = serializers.ReadOnlyField()
+    especie_id = serializers.PrimaryKeyRelatedField(
+        source="especie",
+        queryset=Especie.objects.all(),
+        required=False,
+        allow_null=True,
+        error_messages={
+            "does_not_exist": "A espécie informada (id {pk_value}) não existe.",
+            "incorrect_type": "O id da espécie deve ser um número inteiro.",
+        },
+    )
+    usuario_id = serializers.PrimaryKeyRelatedField(
+        source="usuario",
+        queryset=Usuario.objects.all(),
+        required=False,
+        allow_null=True,
+        error_messages={
+            "does_not_exist": "O usuário informado (id {pk_value}) não existe.",
+            "incorrect_type": "O id do usuário deve ser um número inteiro.",
+        },
+    )
+
+    especie = EspecieSerializer(read_only=True)
+    usuario = UsuarioSerializer(read_only=True)
+
+    class Meta:
+        model = Planta
+        fields = [
+            "id",
+            "nome",
+            "especie_id",
+            "especie",
+            "usuario_id",
+            "usuario",
+            "canteiro",
+            "local",
+            "quantidade",
+            "frequencia_rega_dias",
+            "precisa_sol",
+            "status",
+            "data_plantio",
+            "ultima_rega",
+            "precisa_de_rega",
+            "criado_em",
+            "atualizado_em",
+        ]
+        read_only_fields = ["id", "criado_em", "atualizado_em"]
+
+    def validate_frequencia_rega_dias(self, valor):
+        if valor < REGA_MINIMA_DIAS or valor > REGA_MAXIMA_DIAS:
+            raise serializers.ValidationError(
+                f"A frequência de rega deve ser entre {REGA_MINIMA_DIAS} e "
+                f"{REGA_MAXIMA_DIAS} dias."
+            )
+        return valor
+
+    def validate_data_plantio(self, valor):
+        if valor > timezone.localdate():
+            raise serializers.ValidationError(
+                "A data de plantio não pode estar no futuro."
+            )
+        return valor
+
+    def validate_ultima_rega(self, valor):
+        if valor and valor > timezone.localdate():
+            raise serializers.ValidationError(
+                "A data da última rega não pode estar no futuro."
+            )
+        return valor
+
+    def validate(self, dados):
+        data_plantio = dados.get(
+            "data_plantio", getattr(self.instance, "data_plantio", None)
+        )
+        ultima_rega = dados.get(
+            "ultima_rega", getattr(self.instance, "ultima_rega", None)
+        )
+        if ultima_rega and data_plantio and ultima_rega < data_plantio:
+            raise serializers.ValidationError(
+                {"ultima_rega": "A última rega não pode ser anterior à data de plantio."}
+            )
+        return dados
