@@ -71,11 +71,11 @@ class Planta(models.Model):
     )
 
    usuario = models.ForeignKey(
-    Usuario,
-    on_delete=models.PROTECT,
-    related_name="plantas",
-    null=True,
-    blank=True
+        Usuario,
+        on_delete=models.PROTECT,
+        related_name="plantas",
+        null=True,
+        blank=True
 )
     canteiro = models.CharField("canteiro", max_length=50)
 
