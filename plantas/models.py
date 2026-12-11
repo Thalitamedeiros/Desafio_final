@@ -68,12 +68,13 @@ class Planta(models.Model):
         related_name="plantas"
     )
 
-    usuario = models.ForeignKey(
-        Usuario,
-        on_delete=models.PROTECT,
-        related_name="plantas"
-    )
-
+   usuario = models.ForeignKey(
+    Usuario,
+    on_delete=models.PROTECT,
+    related_name="plantas",
+    null=True,
+    blank=True
+)
     canteiro = models.CharField("canteiro", max_length=50)
 
     local = models.CharField(
