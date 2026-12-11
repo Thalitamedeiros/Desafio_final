@@ -1,38 +1,65 @@
+from datetime import timedelta
 from django.utils import timezone
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
+from .models import Cuidado, Especie, Planta, Usuario
 
-from .models import Planta
+
+REGA_MINIMA_DIAS = 1
+REGA_MAXIMA_DIAS = 60
+AGUA_MAXIMA_ML = 10000
+
+TOLERANCIA_FUTURO = timedelta(minutes=5)
 
 
-class PlantaSerializer(serializers.ModelSerializer):
-    precisa_de_rega = serializers.ReadOnlyField()
+class EspecieSerializer(serializers.ModelSerializer):
+    total_plantas = serializers.IntegerField(source="plantas.count", read_only=True)
 
     class Meta:
-        model = Planta
+        model = Especie
         fields = [
             "id",
-            "nome",
-            "especie",
-            "canteiro",
-            "local",
-            "quantidade",
-            "frequencia_rega_dias",
-            "precisa_sol",
-            "status",
-            "data_plantio",
-            "ultima_rega",
-            "precisa_de_rega",
-            "criado_em",
-            "atualizado_em",
+            "nome_popular",
+            "nome_cientifico",
+            "luminosidade",
+            "rega_recomendada_dias",
+            "total_plantas",
         ]
-        read_only_fields = ["id", "criado_em", "atualizado_em"]
+        read_only_fields = ["id", "total_plantas"]
+        extra_kwargs = {
 
-    def validate_frequencia_rega_dias(self, valor):
-        if valor < 1 or valor > 60:
-            raise serializers.ValidationError("A frequência de rega deve ser entre 1 e 60 dias.")
+            "nome_cientifico": {
+                "validators": [
+                    UniqueValidator(
+                        queryset=Especie.objects.all(),
+                        lookup="iexact",
+                        message="Já existe uma espécie com este nome científico.",
+                    )
+                ]
+            }
+        }
+
+    def validate_nome_popular(self, valor):
+        if len(valor) < 2:
+            raise serializers.ValidationError(
+                "O nome popular deve ter pelo menos 2 caracteres."
+            )
         return valor
 
-    def validate_ultima_rega(self, valor):
-        if valor and valor > timezone.localdate():
-            raise serializers.ValidationError("A data da última rega não pode estar no futuro.")
+    def validate_nome_cientifico(self, valor):
+        if len(valor.split()) < 2:
+            raise serializers.ValidationError(
+                "Informe o nome científico completo, com gênero e espécie "
+                "(ex.: Ocimum basilicum)."
+            )
         return valor
+
+    def validate_rega_recomendada_dias(self, valor):
+        if valor < REGA_MINIMA_DIAS or valor > REGA_MAXIMA_DIAS:
+            raise serializers.ValidationError(
+                f"A rega recomendada deve ser entre {REGA_MINIMA_DIAS} e "
+                f"{REGA_MAXIMA_DIAS} dias."
+            )
+        return valor
+
+
