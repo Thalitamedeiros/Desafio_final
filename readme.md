@@ -100,7 +100,7 @@ A API fica disponível em `http://127.0.0.1:8000/api/` e o painel administrativo
 python manage.py test plantas
 ```
 
-O Django cria um banco de teste separado. O usuário MySQL precisa de permissão para criá-lo. Nesta entrega, **75 testes passaram** com MySQL 8.4 e Django 6.1.3; veja o [registro da execução](docs/evidencias/testes.txt).
+O Django cria um banco de teste separado. O usuário MySQL precisa de permissão para criá-lo. Nesta entrega, **75 testes passaram** com MySQL 8.4 e Django 6.1.3; veja o [registro da execução](docs/evidencias/testes.txt) e o [print aberto no VSCodium](docs/prints/20-vscode-testes.png).
 
 ## Tabela de endpoints
  
