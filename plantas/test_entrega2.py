@@ -109,6 +109,11 @@ class RelacionamentosTests(APITestCase):
         detalhe = f"{rota}{criado.data['id']}/"
         self.assertEqual(self.client.get(detalhe).data["nome_popular"], "Hortelã")
         self.assertEqual(self.client.get(rota).status_code, status.HTTP_200_OK)
+        substituido = self.client.put(
+            detalhe, {**dados, "nome_popular": "Hortelã verde"}, format="json"
+        )
+        self.assertEqual(substituido.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(detalhe).data["nome_popular"], "Hortelã verde")
         atualizado = self.client.patch(detalhe, {"rega_recomendada_dias": 3}, format="json")
         self.assertEqual(atualizado.status_code, status.HTTP_200_OK)
         self.assertEqual(atualizado.data["rega_recomendada_dias"], 3)
@@ -125,6 +130,13 @@ class RelacionamentosTests(APITestCase):
         detalhe = f"{rota}{criado.data['id']}/"
         self.assertEqual(self.client.get(detalhe).data["cidade"], "Recife")
         self.assertEqual(self.client.get(rota).status_code, status.HTTP_200_OK)
+        substituido = self.client.put(
+            detalhe,
+            {"nome": "João Silva", "email": "joao@example.com", "cidade": "Olinda"},
+            format="json",
+        )
+        self.assertEqual(substituido.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(detalhe).data["cidade"], "Olinda")
         atualizado = self.client.patch(detalhe, {"cidade": "Belém"}, format="json")
         self.assertEqual(atualizado.status_code, status.HTTP_200_OK)
         self.assertEqual(atualizado.data["cidade"], "Belém")
@@ -141,6 +153,13 @@ class RelacionamentosTests(APITestCase):
         detalhe = f"{rota}{criado.data['id']}/"
         self.assertEqual(self.client.get(detalhe).data["planta_nome"], self.planta.nome)
         self.assertEqual(self.client.get(rota).status_code, status.HTTP_200_OK)
+        substituido = self.client.put(
+            detalhe,
+            {"planta": self.planta.pk, "tipo": "poda", "observacao": "Poda leve"},
+            format="json",
+        )
+        self.assertEqual(substituido.status_code, status.HTTP_200_OK)
+        self.assertEqual(self.client.get(detalhe).data["tipo"], "poda")
         atualizado = self.client.patch(detalhe, {"observacao": "Composto orgânico"}, format="json")
         self.assertEqual(atualizado.status_code, status.HTTP_200_OK)
         self.assertEqual(atualizado.data["observacao"], "Composto orgânico")

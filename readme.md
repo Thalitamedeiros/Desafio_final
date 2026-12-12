@@ -164,8 +164,8 @@ Um método não aceito pela rota retorna `405`. Os filtros podem ser combinados:
 
 ```mermaid
 erDiagram
-    ESPECIE ||--o{ PLANTA : "PROTECT"
-    USUARIO ||--o{ PLANTA : "PROTECT"
+    ESPECIE |o--o{ PLANTA : "PROTECT"
+    USUARIO |o--o{ PLANTA : "PROTECT"
     PLANTA ||--o{ CUIDADO : "CASCADE"
     ESPECIE {
         bigint id PK
