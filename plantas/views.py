@@ -1,3 +1,5 @@
+
+from django.db.models import ProtectedError
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
@@ -74,11 +76,32 @@ class EspecieViewSet(viewsets.ModelViewSet):
     queryset = Especie.objects.all()
     serializer_class = EspecieSerializer
 
+    def destroy(self, request, *args, **kwargs):
+        especie = self.get_object()
+        try:
+            especie.delete()
+        except ProtectedError:
+            return Response(
+                {"erro": "Esta espécie não pode ser apagada porque ainda tem plantas cadastradas."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class UsuarioViewSet(viewsets.ModelViewSet):
     queryset = Usuario.objects.all()
     serializer_class = UsuarioSerializer
 
+    def destroy(self, request, *args, **kwargs):
+        usuario = self.get_object()
+        try:
+            usuario.delete()
+        except ProtectedError:
+            return Response(
+                {"erro": "Este usuário não pode ser apagado porque ainda tem plantas cadastradas."},
+                status=status.HTTP_409_CONFLICT,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 class CuidadoViewSet(viewsets.ModelViewSet):
     queryset = Cuidado.objects.all()
