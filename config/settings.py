@@ -94,9 +94,7 @@ DATABASES = {
     }
 }
 
-from django.db.backends.mysql.base import DatabaseWrapper
 
-DatabaseWrapper.check_database_version_supported = lambda self: None
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
