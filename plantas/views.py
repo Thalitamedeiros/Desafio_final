@@ -3,9 +3,13 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
-from .models import Planta
-from .serializers import PlantaSerializer
-
+from .models import Cuidado, Especie, Planta, Usuario
+from .serializers import (
+    CuidadoSerializer,
+    EspecieSerializer,
+    PlantaSerializer,
+    UsuarioSerializer,
+)
 
 class PlantaViewSet(viewsets.ModelViewSet):
     queryset = Planta.objects.all()
@@ -64,3 +68,18 @@ def resumo(request):
         "externas": plantas.filter(local="externo").count(),
         "precisam_regar": len(precisam_regar),
     })
+  
+
+class EspecieViewSet(viewsets.ModelViewSet):
+    queryset = Especie.objects.all()
+    serializer_class = EspecieSerializer
+
+
+class UsuarioViewSet(viewsets.ModelViewSet):
+    queryset = Usuario.objects.all()
+    serializer_class = UsuarioSerializer
+
+
+class CuidadoViewSet(viewsets.ModelViewSet):
+    queryset = Cuidado.objects.all()
+    serializer_class = CuidadoSerializer
