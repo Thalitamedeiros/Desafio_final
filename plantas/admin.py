@@ -13,6 +13,7 @@ class EspecieAdmin(admin.ModelAdmin):
 class UsuarioAdmin(admin.ModelAdmin):
     list_display = ("nome", "email", "cidade", "data_cadastro")
     search_fields = ("nome", "email", "cidade")
+    list_filter = ("cidade", "data_cadastro")
 
 
 @admin.register(Planta)
@@ -25,4 +26,6 @@ class PlantaAdmin(admin.ModelAdmin):
 @admin.register(Cuidado)
 class CuidadoAdmin(admin.ModelAdmin):
     list_display = ("tipo", "planta", "data_hora", "quantidade_agua_ml")
-    list_filter = ("tipo",)
+    search_fields = ("planta__nome", "observacao")
+    list_filter = ("tipo", "data_hora")
+    list_select_related = ("planta", "planta__especie")
