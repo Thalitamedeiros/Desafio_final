@@ -1,10 +1,10 @@
 # Horta e Plantas (API REST)
  
-**Tema:** Horta e Plantas · **Grupo 39** · Entrega 1
+**Tema:** Horta e Plantas · **Grupo 39** · Entrega 2
  
 **Descrição do problema:** quem cuida de uma horta precisa saber o que foi plantado, onde está cada planta e quando regá-la.
 Sem um registro, é fácil esquecer uma rega ou regar duas vezes no mesmo dia.
-Esta API cadastra as plantas, filtra por local e necessidade de rega, registra as regas e resume a horta.
+Esta API cadastra espécies, usuários, plantas e cuidados; filtra as plantas, registra as regas, mostra o histórico e resume a horta.
  
 **Integrantes e contribuições** (conforme o histórico de commits):
  
@@ -14,11 +14,12 @@ Esta API cadastra as plantas, filtra por local e necessidade de rega, registra a
 | Láyla Pimentel | [@laylapimentel](https://github.com/laylapimentel) | Criou o model `Planta` com as regras de rega, configurou o painel administrativo e o nome do app |
 | Breno Gatinho | [@Bn-gj](https://github.com/Bn-gj) | Adicionou o campo `local`, renomeou `sol_pleno` para `precisa_sol`, criou a migração, o serializer com validações, o ViewSet, as rotas, os filtros, a ação `regar` e o `resumo` |
 | Alan Ferreira da Silva | `alan.ferreira1123` (autor nos commits) | Escreveu os testes do CRUD, corrigiu a ação `regar` e o filtro `precisa_regar`, fixou as versões das dependências e adicionou os prints do Postman |
-| Ana Clara Alves | [@anaclaraalves-source](https://github.com/anaclaraalves-source) | Documentação: instruções de instalação no README |
+| Ana Clara Alves | [@anaclaraalves-source](https://github.com/anaclaraalves-source) | Documentação, testes de integração e evidências da Entrega 2 |
  
 - [Instalação](#instalação)
 - [Tabela de endpoints](#tabela-de-endpoints)
-- [Exemplos em JSON](#exemplos-em-json)
+- [Modelo de dados](#modelo-de-dados)
+- [Exemplos em JSON da Entrega 2](#exemplos-em-json-da-entrega-2)
   
 ## Instalação
  
@@ -26,15 +27,16 @@ Esta API cadastra as plantas, filtra por local e necessidade de rega, registra a
  
 - Python 3.12 ou superior (exigido pelo Django 6.1)
 - Git
+- Docker com Compose e MySQL 8.4
  
-As dependências estão em `requirements.txt`: `Django==6.1.3` e `djangorestframework==3.18.3`.
+As dependências estão em `requirements.txt`: Django 6.1.3, Django REST Framework 3.18.3, `mysqlclient` e `python-dotenv`.
  
 ### Passo a passo
  
 **1. Clone o repositório**
  
 ```bash
-git clone https://github.com/anaclaraalves-source/Desafio_final.git
+git clone https://github.com/Thalitamedeiros/Desafio_final.git
 cd Desafio_final
 ```
  
@@ -60,19 +62,29 @@ venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
  
-**4. Crie o banco de dados**
+**4. Configure e inicie o MySQL**
+
+No Linux ou macOS: `cp .env.example .env`. No Windows (PowerShell): `Copy-Item .env.example .env`. Edite as senhas em `.env` e execute:
+
+```bash
+docker compose up -d db
+```
+
+O arquivo `.env` é local e ignorado pelo Git. `DB_HOST=127.0.0.1` e `DB_PORT=3306` conectam o Django ao MySQL do Docker. Se a porta 3306 estiver ocupada, altere a porta publicada em `docker-compose.yml` e `DB_PORT` em `.env`.
+
+**5. Aplique as migrations**
  
 ```bash
 python manage.py migrate
 ```
  
-**5. (Opcional) Crie um usuário para o painel administrativo**
+**6. (Opcional) Crie um usuário para o painel administrativo**
  
 ```bash
 python manage.py createsuperuser
 ```
  
-**6. Inicie o servidor**
+**7. Inicie o servidor**
  
 ```bash
 python manage.py runserver
@@ -88,6 +100,8 @@ A API fica disponível em `http://127.0.0.1:8000/api/` e o painel administrativo
 python manage.py test plantas
 ```
 
+O Django cria um banco de teste separado. O usuário MySQL precisa de permissão para criá-lo. Nesta entrega, **75 testes passaram** com MySQL 8.4 e Django 6.1.3; veja o [registro da execução](docs/evidencias/testes.txt).
+
 ## Tabela de endpoints
  
 URL base: `http://127.0.0.1:8000`. Não é necessário autenticação. Mantenha a barra `/` no final das URLs.
@@ -97,15 +111,19 @@ URL base: `http://127.0.0.1:8000`. Não é necessário autenticação. Mantenha 
 | `GET` | `/api/plantas/` | Lista as plantas, em ordem de nome | `200` | |
 | `GET` | `/api/plantas/?local=externo` | Filtra por local (`interno` ou `externo`) | `200` | |
 | `GET` | `/api/plantas/?precisa_regar=true` | Filtra por necessidade de rega (`true` ou `false`) | `200` | |
+| `GET` | `/api/plantas/?status=crescendo&especie=1&usuario=1` | Filtra por status, espécie e usuário; aceita combinação com os filtros acima | `200` | `400` para ID não numérico |
 | `POST` | `/api/plantas/` | Cadastra uma planta | `201` | `400` |
 | `GET` | `/api/plantas/{id}/` | Detalha uma planta | `200` | `404` |
 | `PUT` | `/api/plantas/{id}/` | Atualiza a planta (exige os campos obrigatórios) | `200` | `400`, `404` |
 | `PATCH` | `/api/plantas/{id}/` | Atualiza somente os campos enviados | `200` | `400`, `404` |
 | `DELETE` | `/api/plantas/{id}/` | Remove uma planta | `204` | `404` |
-| `POST` | `/api/plantas/{id}/regar/` | Registra a rega com a data de hoje | `200` | `400`, `404`, `409` |
+| `POST` | `/api/plantas/{id}/regar/` | Atualiza a última rega e registra um `Cuidado` | `201` | `400`, `404`, `409` |
+| `GET` | `/api/plantas/{id}/historico/?tipo=rega` | Lista os cuidados da planta, com filtro opcional por tipo | `200` | `404` |
 | `GET` | `/api/plantas/resumo/` | Mostra os totais da horta | `200` | |
+| `GET/POST` | `/api/especies/`, `/api/usuarios/`, `/api/cuidados/` | Lista e cadastra registros | `200`, `201` | `400` |
+| `GET/PUT/PATCH/DELETE` | `/api/especies/{id}/`, `/api/usuarios/{id}/`, `/api/cuidados/{id}/` | Consulta, altera e exclui registros | `200`, `204` | `400`, `404`; `409` ao excluir espécie ou usuário com plantas |
  
-Um método não aceito pela rota retorna `405`. Os dois filtros podem ser combinados: `?local=externo&precisa_regar=true`.
+Um método não aceito pela rota retorna `405`. Os filtros podem ser combinados: `?local=externo&precisa_regar=true&status=crescendo`.
  
 ### Campos da planta
  
@@ -113,7 +131,8 @@ Um método não aceito pela rota retorna `405`. Os dois filtros podem ser combin
 |---|---|---|---|---|
 | `id` | inteiro | | automático | Somente leitura |
 | `nome` | texto | Sim | | Até 100 caracteres |
-| `especie` | texto | Sim | | Até 100 caracteres |
+| `especie_id` | inteiro ou `null` | Não | `null` | ID de `Especie`; o objeto `especie` é somente leitura |
+| `usuario_id` | inteiro ou `null` | Não | `null` | ID de `Usuario`; o objeto `usuario` é somente leitura |
 | `canteiro` | texto | Sim | | Até 50 caracteres |
 | `local` | texto | Não | `interno` | `interno` ou `externo` |
 | `quantidade` | inteiro | Não | `1` | Mínimo 1 |
@@ -141,9 +160,113 @@ Um método não aceito pela rota retorna `405`. Os dois filtros podem ser combin
 ---
 
 
-## Exemplos em JSON
+## Modelo de dados
+
+```mermaid
+erDiagram
+    ESPECIE ||--o{ PLANTA : "PROTECT"
+    USUARIO ||--o{ PLANTA : "PROTECT"
+    PLANTA ||--o{ CUIDADO : "CASCADE"
+    ESPECIE {
+        bigint id PK
+        varchar nome_popular
+        varchar nome_cientifico UK
+        varchar luminosidade
+        int rega_recomendada_dias
+    }
+    USUARIO {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar cidade
+        date data_cadastro
+    }
+    PLANTA {
+        bigint id PK
+        bigint especie_id FK
+        bigint usuario_id FK
+        varchar nome
+        varchar canteiro
+        date data_plantio
+        date ultima_rega
+    }
+    CUIDADO {
+        bigint id PK
+        bigint planta_id FK
+        varchar tipo
+        datetime data_hora
+        varchar observacao
+        int quantidade_agua_ml
+    }
+```
+
+O diagrama mostra os campos principais. `Planta.especie` e `Planta.usuario` aceitam `null` para manter os cadastros da Entrega 1. As relações reversas são `especie.plantas`, `usuario.plantas` e `planta.cuidados`.
+
+| Relação | `on_delete` | Comportamento |
+|---|---|---|
+| Planta → Especie | `PROTECT` | Impede excluir a espécie enquanto houver plantas associadas; a API retorna `409`. |
+| Planta → Usuario | `PROTECT` | Impede excluir o usuário enquanto houver plantas associadas; a API retorna `409`. |
+| Cuidado → Planta | `CASCADE` | Exclui os cuidados junto com a planta. |
+
+Os quatro models possuem `__str__` e `Meta.ordering`. [Tabelas no DBeaver](docs/prints/18-dbeaver-tabelas.png) · [Relacionamentos no DBeaver](docs/prints/19-dbeaver-relacoes.png).
+
+## Exemplos em JSON da Entrega 2
+
+Os IDs e horários são ilustrativos. Envie `Content-Type: application/json` nas requisições com corpo.
+
+### Espécie e usuário
+
+`POST /api/especies/`:
+
+```json
+{"nome_popular":"Manjericão","nome_cientifico":"Ocimum basilicum","luminosidade":"sol_pleno","rega_recomendada_dias":2}
+```
+
+`POST /api/usuarios/`:
+
+```json
+{"nome":"Ana Silva","email":"ana@example.com","cidade":"Belém"}
+```
+
+As duas rotas retornam `201` com o ID do novo registro. `nome_cientifico` e `email` são únicos.
+
+### Planta com relacionamentos
+
+`POST /api/plantas/`:
+
+```json
+{"nome":"Manjericão da varanda","especie_id":1,"usuario_id":1,"canteiro":"A1","local":"externo","data_plantio":"2026-12-01"}
+```
+
+A resposta `201` inclui `especie_id`, `usuario_id`, os objetos completos `especie` e `usuario`, e os demais campos da planta. Para atualizar os relacionamentos, envie os IDs. IDs inexistentes retornam `400`.
+
+### Rega, histórico e resumo
+
+`POST /api/plantas/1/regar/` aceita corpo opcional:
+
+```json
+{"quantidade_agua_ml":300,"observacao":"Regada pela manhã"}
+```
+
+A resposta `201` contém `planta` com `ultima_rega` atualizada e `cuidado` com o registro do tipo `rega`. Uma segunda rega no mesmo dia retorna `409` com `{"erro":"Esta planta já foi regada hoje."}`. Esse conflito é separado do `409` para excluir uma espécie ou usuário com plantas.
+
+`GET /api/plantas/1/historico/` lista os cuidados do mais recente ao mais antigo. `?tipo=rega` mostra somente regas. Um item da lista:
+
+```json
+{"id":1,"planta":1,"planta_nome":"Manjericão da varanda","tipo":"rega","tipo_display":"Rega","data_hora":"2026-12-12T10:00:00-03:00","observacao":"Regada pela manhã","quantidade_agua_ml":300}
+```
+
+`GET /api/plantas/resumo/`:
+
+```json
+{"total":1,"internas":0,"externas":1,"precisam_regar":0,"regadas_hoje":1,"por_especie":[{"especie_id":1,"especie":"Manjericão","total":1}],"cuidados":{"total":1,"por_tipo":{"rega":1,"adubacao":0,"poda":0,"troca_vaso":0}}}
+```
+
+Os totais contam cadastros, não a soma do campo `quantidade`.
+
+## Exemplos em JSON da Entrega 1 (histórico)
  
-Envie o cabeçalho `Content-Type: application/json` nas requisições com corpo. Datas, horários e IDs abaixo são ilustrativos.
+Os exemplos abaixo foram preservados da documentação anterior para acompanhar os prints do Postman. Eles usam o formato antigo de `especie` como texto e a resposta antiga da rota de rega (`200`). Para a API atual, use os exemplos da Entrega 2 acima. Datas, horários e IDs abaixo são ilustrativos.
  
 ### Cadastrar planta (POST)
  
@@ -426,7 +549,7 @@ Resposta `204 No Content`, sem corpo.
  
 ### Prints dos testes (Postman)
  
-Os testes manuais foram feitos no Postman, com o servidor na porta `8001`.
+Estes testes manuais foram feitos na Entrega 1, no Postman, com o servidor na porta `8001`. Alguns corpos e respostas mudaram na Entrega 2. Os [75 testes automatizados atuais](docs/evidencias/testes.txt) cobrem models, relacionamentos, serializers, endpoints, CRUD, exclusões permitidas, conflitos `409`, rega, histórico, resumo e Admin.
  
 | Teste | Status | Print |
 |---|---|---|
