@@ -1,17 +1,11 @@
-
-from django.db.models import ProtectedError
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
-from .models import Cuidado, Especie, Planta, Usuario
-from .serializers import (
-    CuidadoSerializer,
-    EspecieSerializer,
-    PlantaSerializer,
-    UsuarioSerializer,
-)
+from .models import Planta
+from .serializers import PlantaSerializer
+
 
 class PlantaViewSet(viewsets.ModelViewSet):
     queryset = Planta.objects.all()
@@ -70,39 +64,3 @@ def resumo(request):
         "externas": plantas.filter(local="externo").count(),
         "precisam_regar": len(precisam_regar),
     })
-  
-
-class EspecieViewSet(viewsets.ModelViewSet):
-    queryset = Especie.objects.all()
-    serializer_class = EspecieSerializer
-
-    def destroy(self, request, *args, **kwargs):
-        especie = self.get_object()
-        try:
-            especie.delete()
-        except ProtectedError:
-            return Response(
-                {"erro": "Esta espécie não pode ser apagada porque ainda tem plantas cadastradas."},
-                status=status.HTTP_409_CONFLICT,
-            )
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-class UsuarioViewSet(viewsets.ModelViewSet):
-    queryset = Usuario.objects.all()
-    serializer_class = UsuarioSerializer
-
-    def destroy(self, request, *args, **kwargs):
-        usuario = self.get_object()
-        try:
-            usuario.delete()
-        except ProtectedError:
-            return Response(
-                {"erro": "Este usuário não pode ser apagado porque ainda tem plantas cadastradas."},
-                status=status.HTTP_409_CONFLICT,
-            )
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-class CuidadoViewSet(viewsets.ModelViewSet):
-    queryset = Cuidado.objects.all()
-    serializer_class = CuidadoSerializer
